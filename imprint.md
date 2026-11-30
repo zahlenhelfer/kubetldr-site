@@ -9,10 +9,10 @@ sitemap: false
 **Information pursuant to § 5 DDG**
 
 Marcus Ross
-TODO street and number
-TODO postcode and city
+Aspelohe 14a
+22848 Norderstedt
 Germany
 
-**Contact:** TODO email address
+**Contact:** <kubetldr at zahlenhelfer.de>
 
 **Responsible for content pursuant to § 18 (2) MStV:** Marcus Ross, address as above.
