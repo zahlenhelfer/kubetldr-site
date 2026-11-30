@@ -1,0 +1,26 @@
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 1.25rem; }
+
+.site-header { border-bottom: 1px solid var(--navy-3); }
+.site-header__inner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; padding-block: 1rem;
+}
+
+.wordmark { text-decoration: none; font-weight: 900; font-size: 1.6rem; letter-spacing: -0.03em; }
+.wordmark__kube { color: var(--white); }
+.wordmark__tldr { color: var(--k8s-blue); margin-left: 0.18em; }
+
+.site-nav { display: flex; gap: 1.25rem; font-weight: 700; font-size: 0.95rem; }
+.site-nav a { color: var(--grey); text-decoration: none; }
+.site-nav a:hover { color: var(--white); }
+
+main.wrap { padding-block: 2.5rem 4rem; }
+
+.site-footer { border-top: 1px solid var(--navy-3); color: var(--grey); }
+.site-footer__inner { padding-block: 2rem; display: grid; gap: 0.5rem; }
+.site-footer nav { display: flex; gap: 1.25rem; font-weight: 700; }
+.site-footer a { color: var(--grey); }
+.site-footer a:hover { color: var(--white); }
+
+.tagline { color: var(--grey); font-weight: 700; margin: 0; }
+.small { font-size: 0.85rem; margin: 0; }

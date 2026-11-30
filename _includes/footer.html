@@ -1,0 +1,11 @@
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p class="tagline">{{ site.tagline }}</p>
+    <nav aria-label="Legal">
+      <a href="{{ '/imprint/' | relative_url }}">Imprint</a>
+      <a href="{{ '/privacy/' | relative_url }}">Privacy</a>
+      <a href="{{ site.social.github }}">GitHub</a>
+    </nav>
+    <p class="small">&copy; {{ 'now' | date: '%Y' }} {{ site.author.name }} · Kubernetes is a registered trademark of The Linux Foundation.</p>
+  </div>
+</footer>

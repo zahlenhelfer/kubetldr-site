@@ -1,0 +1,15 @@
+// Self-hosted (SIL OFL 1.1, see assets/fonts/LICENSE-*). No third-party font CDN.
+@mixin face($family, $file, $weight) {
+  @font-face {
+    font-family: $family;
+    src: url("../fonts/#{$file}.woff2") format("woff2");
+    font-weight: $weight;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+@include face("Inter", "inter-latin-400-normal", 400);
+@include face("Inter", "inter-latin-700-normal", 700);
+@include face("Inter", "inter-latin-900-normal", 900);
+@include face("JetBrains Mono", "jetbrains-mono-latin-400-normal", 400);
+@include face("JetBrains Mono", "jetbrains-mono-latin-700-normal", 700);

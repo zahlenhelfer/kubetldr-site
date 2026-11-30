@@ -1,0 +1,100 @@
+// --- Hero (mirrors the end card: wordmark, tagline, button) -----------------
+.hero { text-align: center; padding: 3rem 0 3.5rem; }
+.hero__wordmark { font-size: clamp(3.5rem, 12vw, 7.5rem); margin: 0; letter-spacing: -0.04em; }
+.hero .tagline { font-size: 1.25rem; margin-top: 0.75rem; }
+.hero__lead { max-width: 36rem; margin: 1.25rem auto 2rem; color: #C9D4E6; }
+
+.button {
+  display: inline-block;
+  background: var(--k8s-blue); color: var(--white);
+  font-weight: 700; font-size: 1.1rem; text-decoration: none;
+  padding: 0.85rem 2rem; border-radius: 999px;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.button:hover { background: #4A80EE; color: var(--white); transform: translateY(-2px); }
+
+// --- Episode chip and command line -----------------------------------------
+.chip {
+  display: inline-block; justify-self: start; width: fit-content;
+  font: 700 0.8rem/1 var(--font-mono);
+  background: var(--k8s-blue); color: var(--navy);
+  padding: 0.4rem 0.75rem; border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.command { font: 700 1.05rem/1.4 var(--font-mono); color: var(--light-blue); margin: 0.25rem 0 0; }
+
+// --- Episode cards ---------------------------------------------------------
+.section-title { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--grey); }
+.cards {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+.card a {
+  display: flex; flex-direction: column; height: 100%;
+  background: var(--navy-2); border: 1px solid var(--navy-3); border-radius: var(--radius);
+  overflow: hidden; color: inherit; text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.card a:hover { border-color: var(--k8s-blue); transform: translateY(-3px); }
+.card__img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+.card__body { padding: 1.25rem; display: grid; gap: 0.4rem; align-content: start; }
+.card h3 { margin: 0.4rem 0 0; }
+.card__excerpt { color: #C9D4E6; margin: 0.25rem 0; font-size: 0.95rem; }
+.card time, .meta { color: var(--grey); font-size: 0.875rem; }
+.empty { color: var(--grey); }
+
+// --- Post ------------------------------------------------------------------
+.post { max-width: var(--prose); margin: 0 auto; }
+.post__header { margin-bottom: 2rem; }
+.tag { font-family: var(--font-mono); }
+.prose > :first-child { margin-top: 0; }
+.prose li + li { margin-top: 0.25rem; }
+
+.callout {
+  margin: 2.5rem 0;
+  background: var(--navy-2); border: 1px solid var(--navy-3);
+  border-left: 4px solid var(--analogy-green);
+  border-radius: var(--radius); padding: 1rem 1.25rem;
+}
+.callout p { margin: 0.25rem 0; }
+.callout__label {
+  font: 700 0.75rem/1 var(--font-mono); text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--analogy-green);
+}
+
+.post-nav {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--navy-3);
+  font-weight: 700;
+}
+.post-nav__next { margin-left: auto; text-align: right; }
+
+// --- Short embed (9:16, click-to-load) -------------------------------------
+.short { margin: 0 auto 2.5rem; max-width: 22rem; }
+.short__frame {
+  position: relative; aspect-ratio: 9 / 16; width: 100%;
+  border-radius: var(--radius); overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--navy-3), var(--navy-2));
+  border: 1px solid var(--navy-3);
+}
+.short__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.short__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+.short__play {
+  position: absolute; inset: 0; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.6rem;
+  background: transparent; border: 0; color: var(--white);
+  font: 700 1.05rem var(--font-sans); cursor: pointer; padding: 1.5rem;
+}
+.short__icon {
+  display: grid; place-items: center;
+  width: 4.5rem; height: 4.5rem; border-radius: 50%;
+  background: var(--k8s-blue); font-size: 1.6rem; padding-left: 0.25rem;
+  transition: transform 0.15s ease;
+}
+.short__play:hover .short__icon { transform: scale(1.08); }
+.short__note {
+  position: absolute; left: 0; right: 0; bottom: 1.25rem; margin: 0 auto; padding: 0 1rem;
+  font-size: 0.75rem; line-height: 1.4; color: #C9D4E6; max-width: 16rem; text-align: center;
+}
+.short figcaption { text-align: center; font-size: 0.875rem; margin-top: 0.6rem; }

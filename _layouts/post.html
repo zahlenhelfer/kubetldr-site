@@ -1,0 +1,34 @@
+---
+layout: default
+---
+<article class="post">
+  <header class="post__header">
+    {% include chip.html label=page.episode %}
+    <h1>{{ page.title }}</h1>
+    {%- if page.command -%}<p class="command">{{ page.command }}</p>{%- endif -%}
+    <p class="meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%-d %B %Y" }}</time>
+      {%- if page.tags.size > 0 %} · {% for tag in page.tags %}<span class="tag">#{{ tag }}</span> {% endfor %}{%- endif %}
+    </p>
+  </header>
+
+  {%- if page.youtube_id -%}
+    {% include youtube.html id=page.youtube_id poster=page.image %}
+  {%- endif -%}
+
+  <div class="prose">
+    {{ content }}
+  </div>
+
+  {%- if page.lab -%}
+  <aside class="callout">
+    <p class="callout__label">Try it yourself</p>
+    <p>The lab for this episode lives in <a href="{{ site.labs_repo }}/tree/main/{{ page.lab }}"><code>kubetldr-labs/{{ page.lab }}</code></a>.</p>
+  </aside>
+  {%- endif -%}
+
+  <nav class="post-nav" aria-label="More episodes">
+    {%- if page.previous -%}<a class="post-nav__prev" href="{{ page.previous.url | relative_url }}">&larr; {{ page.previous.title }}</a>{%- endif -%}
+    {%- if page.next -%}<a class="post-nav__next" href="{{ page.next.url | relative_url }}">{{ page.next.title }} &rarr;</a>{%- endif -%}
+  </nav>
+</article>

@@ -1,0 +1,18 @@
+// Colours and type from kubetldr/SERIES_STYLE.md (end card standard).
+:root {
+  --navy: #0B1F3A;
+  --navy-2: #102A4C;   // raised surfaces (cards, code)
+  --navy-3: #18365F;   // borders
+  --k8s-blue: #326CE5;
+  --light-blue: #5CC8FF;
+  --white: #F5F8FF;
+  --grey: #7A8CA8;
+  --analogy-green: #3DDC97;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius: 14px;
+  --wrap: 72rem;
+  --prose: 44rem;
+}

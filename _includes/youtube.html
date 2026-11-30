@@ -1,0 +1,19 @@
+{%- comment -%}
+  Two-click YouTube embed: nothing is requested from Google until the reader clicks.
+  Usage: {% include youtube.html id="VIDEO_ID" poster="/assets/img/xmas26-01.jpg" title="..." %}
+  The poster must be a local image (a YouTube thumbnail URL would already contact Google).
+{%- endcomment -%}
+{%- assign yt_title = include.title | default: page.title -%}
+<figure class="short">
+  <div class="short__frame" data-yt-id="{{ include.id }}" data-yt-title="{{ yt_title | escape }}">
+    {%- if include.poster -%}
+    <img class="short__poster" src="{{ include.poster | relative_url }}" alt="" loading="lazy">
+    {%- endif -%}
+    <button class="short__play" type="button">
+      <span class="short__icon" aria-hidden="true">&#9654;</span>
+      <span>Play the short</span>
+    </button>
+    <p class="short__note">Loads the video from youtube-nocookie.com (Google). See <a href="{{ '/privacy/' | relative_url }}">privacy</a>.</p>
+  </div>
+  <figcaption><a href="https://www.youtube.com/shorts/{{ include.id }}">Watch on YouTube</a></figcaption>
+</figure>

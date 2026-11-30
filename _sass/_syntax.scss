@@ -1,0 +1,26 @@
+// Rouge token colours tuned to the series palette.
+div.highlight, pre.highlight {
+  background: #081629;
+  border: 1px solid var(--navy-3);
+  border-radius: var(--radius);
+}
+pre.highlight { margin: 1.5rem 0; padding: 1rem 1.25rem; overflow-x: auto; line-height: 1.55; }
+div.highlight pre.highlight { border: 0; margin: 0; }
+div.highlight { margin: 1.5rem 0; }
+
+.highlight {
+  color: #E3EAF7;
+  .c, .c1, .cm, .cs, .ch, .cp { color: var(--grey); font-style: italic; }   // comments
+  .k, .kd, .kn, .kp, .kr, .kt, .kc { color: var(--k8s-blue); font-weight: 700; } // keywords
+  .s, .s1, .s2, .sb, .sh, .si, .sx, .se, .sd { color: var(--analogy-green); } // strings
+  .m, .mi, .mf, .mh, .mo, .il { color: #FFB86B; }                           // numbers
+  .na, .nt, .py { color: var(--light-blue); }                               // keys (YAML), attributes
+  .nb, .bp, .nf, .fm { color: #9DB7FF; }                                    // builtins, functions
+  .nv, .vi, .vg, .vc { color: #F5F8FF; }                                    // variables
+  .o, .ow, .p { color: #AFC0DA; }                                           // operators, punctuation
+  .gp { color: var(--k8s-blue); user-select: none; }                        // console prompt "$ "
+  .go { color: #AFC0DA; }                                                   // console output
+  .gd { color: #FF7A90; }
+  .gi { color: var(--analogy-green); }
+  .err { color: #FF7A90; background: none; }
+}

@@ -1,0 +1,61 @@
+title: kube tl;dr
+tagline: "Kubernetes. Too long; didn't read."
+description: >-
+  Companion posts to the kube tl;dr YouTube Shorts — the context, commands and
+  sources behind each short, plus a lab you can run yourself.
+url: "https://kubetldr.com"
+baseurl: "" # overridden in CI by actions/configure-pages (e.g. /kubetldr-site before the custom domain is live)
+lang: en
+
+author:
+  name: Marcus Ross
+
+social:
+  youtube: "https://www.youtube.com/@kubetldr" # TODO: confirm channel handle
+  github: "https://github.com/zahlenhelfer"
+labs_repo: "https://github.com/zahlenhelfer/kubetldr-labs"
+
+permalink: /:year/:month/:slug/
+timezone: Europe/Berlin
+future: false # posts dated in the future are not built — schedule posts by date
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    css_class: highlight
+
+# Fail the build on Liquid and front-matter mistakes instead of rendering broken pages.
+strict_front_matter: true
+liquid:
+  error_mode: strict
+  strict_filters: true
+
+sass:
+  style: compressed
+  sourcemap: never
+
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+feed:
+  path: feed.xml
+
+defaults:
+  - scope: { path: "", type: posts }
+    values:
+      layout: post
+  - scope: { path: "" }
+    values:
+      layout: page
+
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .github
+  - docs

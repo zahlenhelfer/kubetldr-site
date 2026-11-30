@@ -1,0 +1,34 @@
+---
+layout: default
+title: Episodes
+---
+<section class="hero">
+  <h1 class="hero__wordmark"><span class="wordmark__kube">kube</span><span class="wordmark__tldr">tl;dr</span></h1>
+  <p class="tagline">{{ site.tagline }}</p>
+  <p class="hero__lead">One Kubernetes thing per short. Here's the long version: context, commands, sources and a lab you can break yourself.</p>
+  <a class="button" href="{{ site.social.youtube }}">Follow on YouTube</a>
+</section>
+
+<section aria-labelledby="episodes">
+  <h2 id="episodes" class="section-title">Episodes</h2>
+  {%- if site.posts.size == 0 -%}
+    <p class="empty">First episode coming soon.</p>
+  {%- else -%}
+  <ul class="cards">
+    {%- for post in site.posts -%}
+    <li class="card">
+      <a href="{{ post.url | relative_url }}">
+        {%- if post.image -%}<img class="card__img" src="{{ post.image | relative_url }}" alt="" loading="lazy">{%- endif -%}
+        <div class="card__body">
+          {% include chip.html label=post.episode %}
+          <h3>{{ post.title }}</h3>
+          {%- if post.command -%}<p class="command">{{ post.command }}</p>{%- endif -%}
+          <p class="card__excerpt">{{ post.description | default: post.excerpt | strip_html | truncate: 140 }}</p>
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%-d %b %Y" }}</time>
+        </div>
+      </a>
+    </li>
+    {%- endfor -%}
+  </ul>
+  {%- endif -%}
+</section>
