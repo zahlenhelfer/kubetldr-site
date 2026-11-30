@@ -4,7 +4,7 @@ description: >-
   Companion posts to the kube tl;dr YouTube Shorts — the context, commands and
   sources behind each short, plus a lab you can run yourself.
 url: "https://kubetldr.com"
-baseurl: "" # overridden in CI by actions/configure-pages (e.g. /kubetldr-site before the custom domain is live)
+baseurl: "" # served from the domain root (kubetldr.com)
 lang: en
 
 author:

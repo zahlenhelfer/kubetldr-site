@@ -83,9 +83,9 @@ Order matters: verify first, then DNS, then the repo setting.
    ```
 
 3. **Repository:** *Settings → Pages → Source: GitHub Actions*. Push to `main`, wait for the first
-   deploy (site is at `https://zahlenhelfer.github.io/kubetldr-site/`). Then enter `kubetldr.com` as
-   *Custom domain* and re-run the workflow, so `actions/configure-pages` returns an empty base path.
-   No `CNAME` file is needed — it is ignored for Actions deployments.
+   deploy, then enter `kubetldr.com` as *Custom domain*. The build always uses `baseurl: ""`, so the
+   site only renders correctly on the custom domain. No `CNAME` file is needed — it is ignored for
+   Actions deployments.
 
 4. **HTTPS:** once the certificate is issued, enable *Enforce HTTPS*. `www.kubetldr.com` redirects
    to the apex automatically.
