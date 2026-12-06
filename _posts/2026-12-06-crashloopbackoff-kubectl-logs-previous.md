@@ -7,7 +7,7 @@ tags: [kubernetes, kubectl, crashloopbackoff, logging, troubleshooting, k3s, cka
 description: "Why kubectl logs shows a healthy start while the pod keeps crashing, what --previous really reads, how to read Last State, and why your fix deletes the crash evidence."
 published: true
 episode: "XMAS26 2/5"
-# youtube_id: ""  # TODO: add the short ID once it is live
+youtube_id: "DFbeM5n1W_8"
 ---
 
 > **Companion post to the kube tl;dr short "XMAS26 2/5 — The reindeer that won't stop restarting".**
