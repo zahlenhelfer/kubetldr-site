@@ -7,7 +7,7 @@ tags: [kubernetes, networkpolicy, dns, coredns, security, troubleshooting, k3s, 
 description: "Why an egress lockdown that allows the database still breaks the app, how to prove it's DNS in two commands, and how to write the DNS rule so the gate stays narrow."
 published: true
 episode: "XMAS26 4/5"
-# youtube_id: ""  # TODO: add the short ID once it is live
+youtube_id: "ZTVg2nMPGT0"
 ---
 
 > **Companion post to the kube tl;dr short "XMAS26 4/5 — The lockdown".**
