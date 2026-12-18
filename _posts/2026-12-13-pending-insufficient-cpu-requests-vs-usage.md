@@ -7,7 +7,7 @@ tags: [kubernetes, scheduling, resources, requests, troubleshooting, k3s, cka]
 description: "Why a pod stays Pending with 'Insufficient cpu' while kubectl top shows idle nodes, how to read the FailedScheduling event, and where requests, allocatable and limits come in."
 published: true
 episode: "XMAS26 3/5"
-# youtube_id: ""  # TODO: add the short ID once it is live
+youtube_id: "7SLrzpuhlHs"
 ---
 
 > **Companion post to the kube tl;dr short "XMAS26 3/5 — Pending all night".**
