@@ -7,7 +7,7 @@ tags: [kubernetes, kubectl, troubleshooting, field-selectors, custom-columns, ev
 description: "The XMAS26 finale: five quick checks in the order of the four doors — what each one proves, what green looks like, and what a checklist like this can't tell you."
 published: true
 episode: "XMAS26 5/5"
-# youtube_id: ""  # TODO: add the short ID once it is live
+youtube_id: "xHeU6eynmOQ"
 ---
 
 > **Companion post to the kube tl;dr short "XMAS26 5/5 — Final check before take-off".**
