@@ -10,7 +10,7 @@
 .wordmark__kube { color: var(--white); }
 .wordmark__tldr { color: var(--k8s-blue); margin-left: 0.18em; }
 
-.site-nav { display: flex; gap: 1.25rem; font-weight: 700; font-size: 0.95rem; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 1.25rem; font-weight: 700; font-size: 0.95rem; }
 .site-nav a { color: var(--grey); text-decoration: none; }
 .site-nav a:hover { color: var(--white); }
 
