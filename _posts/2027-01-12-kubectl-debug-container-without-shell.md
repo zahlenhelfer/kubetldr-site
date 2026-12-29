@@ -4,7 +4,7 @@ title: "kubectl debug: get into a container that has no shell"
 date: 2027-01-12 09:00:00 +0100
 categories: [kubernetes]
 tags: [kubernetes, kubectl, debugging, distroless, security, devsecops, k3s, cka]
-description: "kubectl exec fails because the image has no shell. How kubectl debug brings your own tools, why /proc/1/root sometimes says Permission denied, and what Pod Security thinks about it."
+description: "kubectl exec fails because the image has no shell, and that is on purpose. The problem, the fix with kubectl debug, and why /proc/1/root sometimes says Permission denied."
 published: true
 episode: "EP 02"
 command: "kubectl debug"
@@ -16,69 +16,80 @@ command: "kubectl debug"
 
 ## TL;DR
 
-- No shell in the image is a **security feature**, not a bug. `kubectl exec … -- sh` has nothing to start.
-- `kubectl debug` adds an **ephemeral container** with your tools to the running pod. No restart, no new image.
-- `--target` shares the app's processes, and `/proc/1/root` shows its files. `Permission denied` there? Your debug **profile** decides.
-- App keeps crashing? `--copy-to` debugs a copy instead.
+- `kubectl exec … -- sh` starts a program **from the image**. No shell in the image, nothing to start. That is a security feature, not a bug.
+- Fix: `kubectl debug -it … --target=…`. It adds a temporary container with your tools to the running pod. No restart, and the image stays untouched.
+- The app's files are under `/proc/1/root`. `Permission denied` there? The debug **profile** decides, and its default changed in kubectl 1.36.
 - Ephemeral containers stay in the pod spec until the pod is deleted.
 
 ---
 
 ## The problem
 
+The app misbehaves, and you want to look inside:
+
 ```console
+$ kubectl get pod web
+NAME   READY   STATUS    RESTARTS   AGE
+web    1/1     Running   0          2s
+
 $ kubectl exec -it web -- sh
 error: Internal error occurred: …
 exec: "sh": executable file not found in $PATH
 ```
 
-(Shortened. All outputs in this post are real: kubectl v1.37.4 against Kubernetes v1.37.0.) The pod is fine. Its image is distroless: only the application and its runtime dependencies, no package manager and no shell ([Distroless](https://github.com/GoogleContainerTools/distroless)). An attacker who gets into the app finds almost nothing to work with. Neither do you.
+(Real output, kubectl v1.37.4 against Kubernetes v1.37.0. The error is shortened, the last part is the one that counts.) The pod is `Running`, but there is no way in.
 
-Adding a shell to the image "just for debugging" gives it to both of you. So bring the tools only when you need them.
+## Why: exec only runs what is in the image
+
+`kubectl exec` brings nothing along. It starts a program that already exists in the container, and this image has no `sh`. It is **distroless**: the application and its runtime dependencies, but no package manager and no shell ([Distroless](https://github.com/GoogleContainerTools/distroless)).
+
+That is on purpose. Someone who breaks into the app finds almost nothing to work with. The price is that you don't either, and the Kubernetes docs name exactly this case as a reason for ephemeral containers ([Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/)).
+
+Adding a shell to the image "just for debugging" is not a fix: it is there for the attacker, too.
 
 ## The fix: bring your own container
 
-```bash
-kubectl debug -it web --image=busybox:1.37 --target=app
-```
-
-This adds an ephemeral container to the running pod and attaches your terminal to it ([Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)). `--image` is your toolbox. `--target` puts it into the process namespace of the container `app`, so you see what runs there:
-
 ```console
+$ kubectl debug -it web --image=busybox:1.37 --target=app --profile=general
 / # ps -o pid,user,args
 PID   USER     COMMAND
     1 65532    /server
 …
-
-$ kubectl get pod web
-NAME   READY   STATUS    RESTARTS   AGE
-web    1/1     Running   0          2s
-```
-
-`RESTARTS 0`: the app didn't notice.
-
-## The app's files are in /proc/1/root
-
-`ls /` shows the files of *your* container, busybox. The app's files are one link away: `/proc/<pid>/root` points to the root directory as that process sees it, and the app is PID 1.
-
-```console
 / # ls /proc/1/root/
 bin     dev     home    lib64   root    sbin    sys     usr
 boot    etc     lib     proc    run     server  tmp     var
 ```
 
-There is `server`, the app's binary. Or you get this, as root:
+`kubectl debug` adds an ephemeral container to the running pod ([Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/)). Each flag has one job:
+
+| Flag | What it does |
+|---|---|
+| `--image` | your toolbox, any image you like |
+| `--target` | shares the processes of the container `app` |
+| `--profile` | sets the rights of the debug container |
+
+`ls /` would show the files of busybox. `/proc/1/root` is the root directory as process 1 sees it, and process 1 is the app. There is its binary, `server`. The pod still says `RESTARTS 0`.
+
+Three details for production:
+
+- **Pod Security applies here, too.** The `general` profile adds the capability `SYS_PTRACE`, and a namespace that enforces `baseline` rejects that ([Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)). `--profile=baseline` gets in, but only shows you the processes.
+- **Treat it like `exec` in RBAC.** kubectl needs `patch` on `pods/ephemeralcontainers`, plus `create` on `pods/attach` for `-it`. Whoever has that can run any image inside your pods.
+- **The container stays in the spec.** You can't change or remove an ephemeral container once it is added ([same page](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/)). After the incident, replace the pod with a fresh one.
+
+And if the app crashes before you can look: `--copy-to=web-debug --share-processes` instead of `--target` creates a second pod with your container in it. With the `general` profile the copy has no labels, so no Service sends traffic to it.
+
+## Permission denied, although you are root
+
+The same `ls`, another laptop:
 
 ```console
+/ # id -u
+0
 / # ls /proc/1/root/
 ls: /proc/1/root/: Permission denied
 ```
 
-The kernel guards this link with the same check as `ptrace` ([proc_pid_root(5)](https://man7.org/linux/man-pages/man5/proc_pid_root.5.html)). Being root in your container is not enough. You need the capability `SYS_PTRACE`, or you have to be **the same user** as the app ([ptrace(2)](https://man7.org/linux/man-pages/man2/ptrace.2.html)).
-
-### Your profile decides
-
-`--profile` sets the security context of the debug container. The same `ls`, four ways:
+The kernel guards this path with the same check as `ptrace` ([proc_pid_root(5)](https://man7.org/linux/man-pages/man5/proc_pid_root.5.html)). Being root in your own container is not enough. You need `SYS_PTRACE`, or you have to be **the same user** as the app ([ptrace(2)](https://man7.org/linux/man-pages/man2/ptrace.2.html)). So the profile decides:
 
 | Profile | Runs as | App's files |
 |---|---|---|
@@ -87,17 +98,9 @@ The kernel guards this link with the same check as `ptrace` ([proc_pid_root(5)](
 | `legacy` | root | denied |
 | `restricted` `--custom` | 65532, like the app | readable |
 
-The default is `general` since kubectl 1.36. Before that it was `legacy`, so the same command can work on your laptop and fail on your colleague's ([kubectl source, v1.35](https://github.com/kubernetes/kubectl/blob/v0.35.0/pkg/cmd/debug/debug.go) and [v1.36](https://github.com/kubernetes/kubectl/blob/v0.36.0/pkg/cmd/debug/debug.go)). `legacy` is on its way out:
+The default is `general` since kubectl 1.36. Before that it was `legacy` ([source of v1.35](https://github.com/kubernetes/kubectl/blob/v0.35.0/pkg/cmd/debug/debug.go), [source of v1.36](https://github.com/kubernetes/kubectl/blob/v0.36.0/pkg/cmd/debug/debug.go)), which is why the same command behaves differently on two laptops. In runbooks, always write the profile down.
 
-```console
---profile=legacy is deprecated and planned to be removed in v1.39. It is recommended to specify other profile, for example "--profile=general".
-```
-
-In runbooks, always write the profile down.
-
-### The least-privilege way
-
-The last row of the table is the one I'd use in production: no root, no extra capability. `--custom` merges a partial container spec into the profile:
+The last row is the one for production: no root, no extra capability. `--custom` merges a partial container spec into the profile:
 
 ```yaml
 # debug-as-app.yaml
@@ -111,65 +114,11 @@ kubectl debug -it web --image=busybox:1.37 --target=app \
   --profile=restricted --custom=debug-as-app.yaml
 ```
 
-`restricted` alone is not enough here: it demands a non-root user, but busybox runs as root by default. The container then never starts (`CreateContainerConfigError`).
-
-## Is this a backdoor?
-
-No. A shell in the image is there for everyone who gets into the container, and nobody has to ask. `kubectl debug` goes through the API server, with three controls you already have:
-
-**Pod Security** checks ephemeral containers like any other container ([Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/)). In a namespace that enforces `baseline`, the default profile is rejected:
-
-```console
-$ kubectl debug web --image=busybox:1.37 --target=app --profile=general
-Error from server (Forbidden): pods "web" is forbidden: violates PodSecurity "baseline:latest": non-default capabilities (container "dbg-general" must not include "SYS_PTRACE" in securityContext.capabilities.add)
-```
-
-**RBAC** decides who may do it. kubectl needs `patch` on `pods/ephemeralcontainers`, plus `create` on `pods/attach` for `-it`. Treat it like `pods/exec`: whoever has it can run any image inside your pods.
-
-```bash
-kubectl auth can-i patch pods --subresource=ephemeralcontainers
-```
-
-**The pod keeps the evidence.** You can't change or remove an ephemeral container once it is added ([Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/)):
-
-```console
-$ kubectl get pod web -o jsonpath='{.spec.ephemeralContainers[*].name}'
-dbg-general dbg-baseline dbg-as-app
-```
-
-After an incident, replace the pod with a fresh one.
-
-## The app keeps crashing? Use a copy
-
-A crashing container is a bad place to look around. `--copy-to` creates a second pod from the same spec and adds your container to that one:
-
-```console
-$ kubectl debug web --image=busybox:1.37 --copy-to=web-debug --share-processes --profile=general -- sleep 3600
-Defaulting debug container name to debugger-8vxtb.
-
-$ kubectl get pods --show-labels
-NAME        READY   STATUS    RESTARTS   AGE   LABELS
-web         1/1     Running   0          9s    app=web
-web-debug   2/2     Running   0          0s    <none>
-```
-
-The copy has no labels, so no Service sends traffic to it. Delete it when you're done.
-
-## Which one do I need?
-
-Start with `kubectl debug -it POD --image=busybox:1.37` and add (rows 2 to 4 together with `--target`):
-
-| Situation | Add |
-|---|---|
-| See the app's processes | `--target=CONTAINER` |
-| Read the app's files | `--profile=general` |
-| … without root | `--profile=restricted` `--custom=debug-as-app.yaml` |
-| The namespace enforces `baseline` | `--profile=baseline` (processes, but not another user's files) |
-| The app crashes on start | `--copy-to=POD-debug --share-processes` instead of `--target` |
+Don't forget the file: `restricted` demands a non-root user, busybox runs as root, and the container never starts (`CreateContainerConfigError`).
 
 ## The CKA habit
 
-Troubleshooting is 30 % of the CKA, the largest domain ([CKA exam page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)). The habit: when `kubectl exec` says `executable file not found`, don't rebuild the image. Read the logs first, then run `kubectl debug` with `--target`. You don't have to remember the flags, the examples are in `kubectl debug --help`.
+Troubleshooting is 30 % of the CKA, the largest domain ([CKA exam page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)). The habit: when `kubectl exec` says `executable file not found`, don't rebuild the image. Read the logs first, then run `kubectl debug` with `--target`. The examples are in `kubectl debug --help`.
 
 ## Try it yourself (k3s)
 
@@ -184,6 +133,8 @@ cd kubetldr-labs/ep02-kubectl-debug
 
 Every step checks its result and stops if something differs from this post. The script uses the k3s admin kubeconfig as root: fine on a lab VM, never something to copy around ([K3s Cluster Access](https://docs.k3s.io/cluster-access)). Prefer kind? Run `./lab.sh` instead.
 
+<!-- Verified: all seven lab steps on kind (v1.37.0, v1.38.0) and k3s v1.37.0+k3s1 in a container, 2026-12-29. TODO before publishing: run k3s-lab.sh on a fresh VM. -->
+
 ## Sources
 
 - [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/) — `kubectl debug`, `--target`, `--copy-to`, profiles and custom profiles
@@ -192,5 +143,6 @@ Every step checks its result and stops if something differs from this post. The 
 - [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) — allowed capabilities, checks on `spec.ephemeralContainers`
 - [Distroless container images](https://github.com/GoogleContainerTools/distroless) — what is in them and what isn't
 - [proc_pid_root(5)](https://man7.org/linux/man-pages/man5/proc_pid_root.5.html), [ptrace(2)](https://man7.org/linux/man-pages/man2/ptrace.2.html) — who may look into `/proc/<pid>/root`
-- [Securing Production Debugging in Kubernetes](https://kubernetes.io/blog/2026/03/18/securing-production-debugging-in-kubernetes/) — RBAC for on-call access
+- [Securing Production Debugging in Kubernetes](https://kubernetes.io/blog/2026/03/18/securing-production-debugging-in-kubernetes/) — further reading: RBAC for on-call access
 - [Certified Kubernetes Administrator (CKA)](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/) — domains and weights
+- [Install and Set Up kubectl on Linux](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/), [K3s Cluster Access](https://docs.k3s.io/cluster-access) — lab setup and the admin kubeconfig
