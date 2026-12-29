@@ -19,6 +19,7 @@ command: "kubectl debug"
 - `kubectl exec … -- sh` starts a program **from the image**. No shell in the image, nothing to start. That is a security feature, not a bug.
 - Fix: `kubectl debug -it … --target=…`. It adds a temporary container with your tools to the running pod. No restart, and the image stays untouched.
 - The app's files are under `/proc/1/root`. `Permission denied` there? The debug **profile** decides, and its default changed in kubectl 1.36.
+- The app keeps crashing? `--copy-to` debugs a copy of the pod instead.
 - Ephemeral containers stay in the pod spec until the pod is deleted.
 
 ---
@@ -76,8 +77,6 @@ Three details for production:
 - **Treat it like `exec` in RBAC.** kubectl needs `patch` on `pods/ephemeralcontainers`, plus `create` on `pods/attach` for `-it`. Whoever has that can run any image inside your pods.
 - **The container stays in the spec.** You can't change or remove an ephemeral container once it is added ([same page](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/)). After the incident, replace the pod with a fresh one.
 
-And if the app crashes before you can look: `--copy-to=web-debug --share-processes` instead of `--target` creates a second pod with your container in it. With the `general` profile the copy has no labels, so no Service sends traffic to it.
-
 ## Permission denied, although you are root
 
 The same `ls`, another laptop:
@@ -116,6 +115,29 @@ kubectl debug -it web --image=busybox:1.37 --target=app \
 
 Don't forget the file: `restricted` demands a non-root user, busybox runs as root, and the container never starts (`CreateContainerConfigError`).
 
+## The app keeps crashing: debug a copy
+
+`--target` needs a running container to dock to. If the app crashes before you can look around, let kubectl create a second pod from the same spec, with your container in it:
+
+```console
+$ kubectl debug web --image=busybox:1.37 --copy-to=web-debug \
+    --share-processes --profile=general -- sleep 3600
+Defaulting debug container name to debugger-8vxtb.
+
+$ kubectl get pods --show-labels
+NAME        READY   STATUS    RESTARTS   AGE   LABELS
+web         1/1     Running   0          9s    app=web
+web-debug   2/2     Running   0          0s    <none>
+
+$ kubectl exec -it web-debug -c debugger-8vxtb -- sh
+```
+
+`web` is untouched, and `web-debug` runs two containers: the app and yours. If the app crashes again, your container keeps running. Three things to know:
+
+- **No traffic.** With the `general` profile the copy has no labels, so no Service selects it.
+- **The app is not PID 1 here.** `--share-processes` gives the whole pod one process namespace, and PID 1 is the pause container ([Share Process Namespace](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/)). Look up the PID with `ps`, then use `/proc/<pid>/root`.
+- **It is a real pod.** Nothing cleans it up for you: `kubectl delete pod web-debug`.
+
 ## The CKA habit
 
 Troubleshooting is 30 % of the CKA, the largest domain ([CKA exam page](https://training.linuxfoundation.org/certification/certified-kubernetes-administrator-cka/)). The habit: when `kubectl exec` says `executable file not found`, don't rebuild the image. Read the logs first, then run `kubectl debug` with `--target`. The examples are in `kubectl debug --help`.
@@ -140,6 +162,7 @@ Every step checks its result and stops if something differs from this post. The 
 - [Debug Running Pods](https://kubernetes.io/docs/tasks/debug/debug-application/debug-running-pod/) — `kubectl debug`, `--target`, `--copy-to`, profiles and custom profiles
 - [Ephemeral Containers](https://kubernetes.io/docs/concepts/workloads/pods/ephemeral-containers/) — what they are, distroless as a use case, no change or removal
 - [kubectl debug reference](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_debug/) — all flags, the default profile
+- [Share Process Namespace between Containers in a Pod](https://kubernetes.io/docs/tasks/configure-pod-container/share-process-namespace/) — what PID 1 is with `--share-processes`
 - [Pod Security Standards](https://kubernetes.io/docs/concepts/security/pod-security-standards/) — allowed capabilities, checks on `spec.ephemeralContainers`
 - [Distroless container images](https://github.com/GoogleContainerTools/distroless) — what is in them and what isn't
 - [proc_pid_root(5)](https://man7.org/linux/man-pages/man5/proc_pid_root.5.html), [ptrace(2)](https://man7.org/linux/man-pages/man2/ptrace.2.html) — who may look into `/proc/<pid>/root`
