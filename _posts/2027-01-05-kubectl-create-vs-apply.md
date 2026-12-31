@@ -8,7 +8,7 @@ description: "Why kubectl create fails where kubectl apply succeeds, what the th
 published: true
 episode: "EP 01"
 command: "kubectl create vs apply"
-# youtube_id: ""  # TODO: add the short ID once it is live
+youtube_id: "upUfg74d9VA"
 ---
 
 > **Companion post to the kube tl;dr short "EP01 — kubectl create vs apply: one fails, one doesn't".**
